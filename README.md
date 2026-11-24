@@ -5,6 +5,8 @@ So far, this has only been implemented for the City of Toronto, and there are ha
 variables (in particular, file, dataset, and column names) that will need to be adjusted
 for using with other cities.
 
+Kyla's note: This repo has been forked from mbonsma to compare network accessibility between OSM-calculated scores and city-calculated scores.
+
 ## Usage
 
 To calculate LTS for the City of Toronto, run these scripts:
