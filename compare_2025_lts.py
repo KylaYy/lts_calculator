@@ -23,7 +23,7 @@ import geopandas as gpd
 import pandas as pd
 from matplotlib import pyplot as plt
 from pyogrio import read_dataframe # faster than geopandas
-import contextily as cx
+# import contextily as cx
 import numpy as np
 from mpl_toolkits.axes_grid1 import make_axes_locatable
 import networkx as nx
@@ -31,12 +31,13 @@ from shapely.geometry import LineString, Point, MultiLineString
 from tqdm import tqdm
 import shapely, json, matplotlib
 
-from utils.functions import lts_colour
+from utils.lts_functions import lts_colour
 
 #use_maxspeed = False
 use_maxspeed = "AM"
-lts_recalc = read_dataframe("data/lts_2025-02_maxspeed_{}.geojson".format(use_maxspeed))
-lts_2025 = read_dataframe("data/jan2025_lts.geojson")
+# lts_recalc = read_dataframe("data/lts_2025-02_maxspeed_{}.geojson".format(use_maxspeed))
+lts_2025 = read_dataframe("data/lts_2025-02_maxspeed_AM.geojson") # original city gdf
+lts_recalc = read_dataframe("data/2026-12_accessibility_gdf.geojson") # city gdf with osm lts values 
 
 lts_recalc['lts'] = lts_recalc['lts'].astype('int')
 lts_2025['lts'] = lts_2025['lts'].astype('int')
@@ -65,8 +66,8 @@ for i, lts in enumerate([lts_recalc, lts_2025]):
     ax.set_title("LTS network 2025 - {}".format(labels[i]))
     
     plt.tight_layout()
-    plt.savefig("2025_lts_{}_maxspeed_{}.pdf".format(labels[i], use_maxspeed))
-    plt.savefig("2025_lts_{}_maxspeed_{}.png".format(labels[i], use_maxspeed), dpi = 250)
+    plt.savefig("plots/2025_lts_{}_maxspeed_{}.pdf".format(labels[i], use_maxspeed))
+    plt.savefig("plots/2025_lts_{}_maxspeed_{}.png".format(labels[i], use_maxspeed), dpi = 250)
 
 # ## Segment-level comparison
 
@@ -124,7 +125,7 @@ network = lts_2025
 # Code from route_choice/network_data.ipynb
 
 # bridge nodes identified from route choice work - remove these for routing purposes
-bridge_nodes = pd.read_csv("../Cycling_data/route_choice/derived_data/bridge_nodes_2023.csv")
+bridge_nodes = pd.read_csv("data/bridge_nodes_2023.csv")
 
 network['length'] = network.length
 
@@ -336,7 +337,7 @@ G = create_simplified_graph_from_network(network, weights)
 
 utm_crs = network.crs
 
-signals = read_dataframe("../Cycling_data/route_choice/traffic_signals/Traffic Signal - 4326.geojson")
+signals = read_dataframe("data/Traffic Signal - 4326.geojson")
 signals_2025 = signals[signals['ACTIVATIONDATE'].dt.year <= 2025].to_crs(utm_crs)
 
 signals['CONTROL_MODE'].value_counts()
@@ -784,8 +785,8 @@ ax.set_xticks([])
 ax.set_yticks([])
 
 # uses 2021 census data
-plt.savefig("da_to_node_2021.pdf")
-plt.savefig("da_to_node_2021.png", dpi = 200)
+plt.savefig("plots/da_to_node_2021.pdf")
+plt.savefig("plots/da_to_node_2021.png", dpi = 200)
 # -
 
 # This seems reasonable
@@ -971,8 +972,8 @@ ax.plot([0,500000], [0,500000], color = 'k', linestyle = '--')
 ax.set_ylabel("Accessibility with new LTS")
 ax.set_xlabel("Accessibility with updated LTS")
 plt.tight_layout()
-plt.savefig("new_vs_updated_lts_2025_maxspeed_{}.pdf".format(use_maxspeed))
-plt.savefig("new_vs_updated_lts_2025_maxspeed_{}.png".format(use_maxspeed), dpi = 250)
+plt.savefig("plots/new_vs_updated_lts_2025_maxspeed_{}.pdf".format(use_maxspeed))
+plt.savefig("plots/new_vs_updated_lts_2025_maxspeed_{}.png".format(use_maxspeed), dpi = 250)
 # -
 
 toronto_das = toronto_das.merge(acc_df, on = 'node_id')
@@ -995,8 +996,8 @@ ax.set_xticks([])
 ax.set_yticks([])
 
 plt.tight_layout()
-plt.savefig("accessibility_difference_2025_maxspeed_{}.pdf".format(use_maxspeed))
-plt.savefig("accessibility_difference_2025_maxspeed_{}.png".format(use_maxspeed), dpi = 250)
+plt.savefig("plots/accessibility_difference_2025_maxspeed_{}.pdf".format(use_maxspeed))
+plt.savefig("plots/accessibility_difference_2025_maxspeed_{}.png".format(use_maxspeed), dpi = 250)
 
 # +
 fig, ax = plt.subplots(figsize = (12, 12))
@@ -1010,8 +1011,8 @@ ax.set_xticks([])
 ax.set_yticks([])
 
 plt.tight_layout()
-plt.savefig("fractional_accessibility_difference_2025_maxspeed_{}.pdf".format(use_maxspeed))
-plt.savefig("fractional_accessibility_difference_2025_maxspeed_{}.png".format(use_maxspeed), dpi = 250)
+plt.savefig("plots/fractional_accessibility_difference_2025_maxspeed_{}.pdf".format(use_maxspeed))
+plt.savefig("plots/fractional_accessibility_difference_2025_maxspeed_{}.png".format(use_maxspeed), dpi = 250)
 # -
 
 lts_2025['lts_diff'] = lts_2025['lts_new'] - lts_2025['lts_updated']
@@ -1045,8 +1046,8 @@ ax.set_yticks([])
 
 plt.tight_layout()
 
-plt.savefig("lts_2025_stress_diff_maxspeed_{}.pdf".format(use_maxspeed))
-plt.savefig("lts_2025_stress_diff_maxspeed_{}.png".format(use_maxspeed), dpi = 250)
+plt.savefig("plots/lts_2025_stress_diff_maxspeed_{}.pdf".format(use_maxspeed))
+plt.savefig("plots/lts_2025_stress_diff_maxspeed_{}.png".format(use_maxspeed), dpi = 250)
 # -
 
 # Red segments means new is high stress and updated is low-stress; blue means new is low-stress and updated is high stress
@@ -1078,8 +1079,8 @@ for ax in axs:
     ax.set_yticks([])
 
 plt.tight_layout()
-plt.savefig("2025_accessibility_comparison_new_vs_updated_maxspeed_{}.pdf".format(use_maxspeed))
-plt.savefig("2025_accessibility_comparison_new_vs_updated_maxspeed_{}.png".format(use_maxspeed), dpi = 250)
+plt.savefig("plots/2025_accessibility_comparison_new_vs_updated_maxspeed_{}.pdf".format(use_maxspeed))
+plt.savefig("plots/2025_accessibility_comparison_new_vs_updated_maxspeed_{}.png".format(use_maxspeed), dpi = 250)
 # -
 
 # ## Checking individual segments
