@@ -124,7 +124,7 @@ network = lts_2025
 # Code from route_choice/network_data.ipynb
 
 # bridge nodes identified from route choice work - remove these for routing purposes
-bridge_nodes = pd.read_csv("../route_choice/bridge_nodes_2023.csv")
+bridge_nodes = pd.read_csv("../Cycling_data/route_choice/derived_data/bridge_nodes_2023.csv")
 
 network['length'] = network.length
 
@@ -722,13 +722,9 @@ num_highstress_edges
 
 da_job = pd.read_csv("../Cycling_data/accessibility/Employment_Toronto.csv")
 
-# Bo's data (I think 2016 TTS)
-da_pop_job = pd.read_csv("../ML4Bilevel/data/trt_da/pop_job_census.csv")
-
 # ## Map DAs to a representative node
 #
-# Bo has a DA to node mapping from 2021. I don't have the code for how this is generated,
-# but my understanding is he identified nodes close to DA centroids.
+# Bo has a DA to node mapping from 2021, identifying nodes closest to DA centroids.
 #
 # Procedure:
 # - get DA centroids
